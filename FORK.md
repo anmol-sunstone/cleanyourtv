@@ -2,8 +2,8 @@
 
 This branch (`christmas-skin`) is a fork of [CleanYourTV](https://github.com/Gathin23/cleanyourtv) that adds a
 Christmas skin to its launcher and a `christmas` theme that turns the skin on: seven Christmas pictures and
-four New Year ones. The skin runs from the theme's first day to 6 January and turns into a New Year look on the
-way. Everything else is
+four New Year ones. The skin runs from the theme's first day to 6 January, has a scene of its own on
+[Christmas Day](#christmas-day), and turns into a New Year look on the way. Everything else is
 the main repo as of commit `ddc3b2cd`; its README, prompt and tools apply unchanged.
 
 <img src="themes/christmas/screenshot.jpg" width="640" alt="Home with the Cozy Christmas skin">
@@ -36,7 +36,7 @@ Whoever applies the theme chooses who clears the snow, with one line in the them
 
 The broom never touches the snow. He crosses in six seconds; the air he drags along lifts about three quarters
 of the snow into his wake as powder, which hangs for a moment and thins away, and the rest stays behind in
-ripples. A few clumps still hit the inside of the screen, and the tree sheds its snow as he passes. Because some
+ripples. Nothing hits the inside of the screen, and the tree sheds its snow as he passes. Because some
 snow is left, he comes back a little sooner than the plough would. From 30 December his broom trails gold
 sparks, and he crosses the midnight fireworks twice.
 
@@ -44,13 +44,29 @@ sparks, and he crosses the midnight fireworks twice.
 
 The flyer is unofficial fan art: see [Licence](#licence).
 
+### Christmas Day
+
+On 25 December, by the TV's own date and on that day only:
+
+| Where | What you see |
+|---|---|
+| Sky, on Home and the screensaver | Santa's sleigh crosses behind four reindeer, the leader with a red nose, trailing gold sparkles. The first crossing is about seven seconds after the snow starts, then one every three minutes, from alternate sides, below the clock |
+| Dock | A string of coloured fairy lights along its top edge, behind the tiles, twinkling slowly |
+| Home, once | "Merry Christmas" (or the theme's own `greeting`) large and gold in the middle for seven seconds, on the first Home of the day or at midnight if Home is on screen then |
+| Tree | A wide, slowly breathing glow around the star, and more presents |
+| Screensaver | Fairy lights across the top, a snowed-in cottage with lit windows and a smoking chimney, a snowman, and a larger greeting under the date |
+
+<img src="docs/christmas-day.jpg" width="640" alt="The screensaver on Christmas Day: fairy lights, the sleigh, a cottage, a snowman and the tree">
+
+At midnight it goes back to the look of the 26th to the 29th; a sleigh already in the sky finishes its crossing.
+
 ### The turn of the year
 
 The skin goes by the TV's own date:
 
 | When | What changes |
 |---|---|
-| Until 29 December | Christmas, as above |
+| Until 29 December | Christmas, as above, with the extra scene on the 25th |
 | 30 and 31 December | Still Christmas. The greeting counts down to the new year and a firework goes up now and then, more often through the evening of the 31st |
 | The last ten seconds of the year | Counted down on screen, 10 to 1 |
 | The first minute of 1 January | A finale of fireworks with "Happy New Year 2027" |
@@ -78,7 +94,8 @@ theme can do the same by starting a picture's file name with `ny-`.
 Authors and licences are in [`themes/christmas/CREDITS.md`](themes/christmas/CREDITS.md).
 
 No network access, no new permission, no new dependency, no background service. With `reduced_motion` on, the
-snow does not fall, so there is no plough, tree, fireworks or screensaver scene either, and the icons stay still.
+snow does not fall, so there is no plough, tree, sleigh, large greeting, fireworks or screensaver scene either, and
+the icons stay still. The dock's fairy lights still hang there on Christmas Day, without twinkling.
 
 ## Use it
 
@@ -102,8 +119,8 @@ stay until you run `tools/theme.sh --reset`. To get the skin with your own theme
 
 ## Cost
 
-- **Size:** the APK is 610,481 B (about 596 KB) as built for the test TV. The main repo's limit is 589,824 B,
-  so this branch is about 21 KB over it and fails that repo's size check. The main repo's README on this branch
+- **Size:** the APK is 614,745 B (about 600 KB) as built for the test TV. The main repo's limit is 589,824 B,
+  so this branch is about 24 KB over it and fails that repo's size check. The main repo's README on this branch
   still says "about 572 KB"; that figure describes the main repo's launcher, not this one.
 - **CPU:** the snow redraws about 30 times a second. On the Sony BRAVIA 4K UR3 the launcher used about 12% of
   one of its four CPU cores while idle on Home, against about 0% without the snow. With the screensaver's
@@ -127,8 +144,12 @@ Checked from screenshots taken over ADB:
 - On the VH22: Home, and the screensaver with the heavier snowfall and the broom: flybys in both directions,
   about two and a quarter minutes apart; and, with a build whose clock was shifted, the broom's gold sparks on
   New Year's Eve and his two passes through the finale's fireworks.
+- On the VH22, on 25 December 2026: the screensaver's Christmas Day scene (the fairy lights, the cottage, the
+  snowman, the star's glow, the larger greeting, the first sleigh from the left); on Home, the dock's fairy lights
+  and the star's glow.
 
-Not checked: the candle going out when the TV is offline; how the bell swing, the snowflake turn and the flame's
+Not checked: on Christmas Day, the sleigh and the large greeting on Home, the sleigh's later crossings and the
+lights with `reduced_motion` on; the candle going out when the TV is offline; how the bell swing, the snowflake turn and the flame's
 flicker look in motion; the tree shedding its snow, for the plough or the broom; the broom's New Year parts on
 Home; the fireworks of 30 December and of the daytime of the 31st; the volleys of 1 to 6 January; Santa's plough on Home, driving from the right, and with its sack empty from Christmas Day;
 and the screensaver's load over many hours.
@@ -137,7 +158,7 @@ and the screensaver's load over many hours.
 
 All in `launcher/app/src/main/java/com/gathin/tvhome/` unless a path is given.
 
-- New: `CandleDrawable`, `ChristmasIconDrawable`, `SnowfallView` (the snow, the plough, the thrown snow, the
+- New: `ChristmasDay` (the sleigh, the fairy lights, the cottage and the snowman), `CandleDrawable`, `ChristmasIconDrawable`, `SnowfallView` (the snow, the plough, the thrown snow, the
   screensaver's ground), `SnowDrift` (the collected snow and when the plough is due), `ChristmasTree`,
   `NewYear` (what happens on which date), `Fireworks`, `SparklerDrawable`; the broom's flyer, his wake and his
   New Year passes are in `SnowfallView` and `SnowDrift`, and Santa, his sack and the antlers in `SnowfallView`
@@ -145,7 +166,7 @@ All in `launcher/app/src/main/java/com/gathin/tvhome/` unless a path is given.
   skin, starts and stops the snow, changes look when the date does), `DockDecoration` (the dock's snow and the
   tree), `Config` (leaves the `ny-` pictures out except in the skin's January), `ClockScene` (the screensaver's
   snow scene and greeting), `strings.xml` (English strings)
-- Tests: `FestivalTest`, `SnowDriftTest`, `ChristmasTreeTest`, `NewYearTest`
+- Tests: `FestivalTest`, `SnowDriftTest`, `ChristmasTreeTest`, `ChristmasDayTest`, `NewYearTest`
 - Theme: `themes/christmas/` and its row in `themes/README.md`
 
 ## Licence

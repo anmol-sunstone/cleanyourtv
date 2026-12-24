@@ -33,6 +33,9 @@ final class ChristmasTree {
     private final Path star = new Path(), cap = new Path();
     private final float[] dx = new float[DECORATIONS], dy = new float[DECORATIONS];
 
+    /** It is 25 December ({@link ChristmasDay}): the star has a wide glow and more presents are out. */
+    boolean christmasDay;
+
     ChristmasTree() {
         for (int k = 0; k < tier.length; k++) {
             Path p = new Path();
@@ -93,6 +96,7 @@ final class ChristmasTree {
         c.scale(density, density);
 
         if (gifts) presents(c);
+        if (gifts && christmasDay) morePresents(c);
         ink.setColor(0xFF5B3A1E);
         c.drawRect(-4f, -12f, 4f, 1f, ink);
         for (int k = 0; k < tier.length; k++) {
@@ -119,6 +123,15 @@ final class ChristmasTree {
             }
         }
 
+        if (lit && christmasDay) {
+            // on the day itself the star shines: a wide halo that slowly breathes
+            float breath = 0.75f + 0.25f * (float) Math.sin(secs * 0.9f);
+            ink.setColor(0xFFFFD75E);
+            ink.setAlpha(Math.round(26 * breath));
+            c.drawCircle(0f, -HEIGHT, 27f, ink);
+            ink.setAlpha(Math.round(44 * breath));
+            c.drawCircle(0f, -HEIGHT, 18f, ink);
+        }
         if (lit) {
             ink.setColor(0x50FFD75E);
             c.drawCircle(0f, -HEIGHT, 11f, ink);
@@ -140,6 +153,22 @@ final class ChristmasTree {
         cap.close();
         ink.setColor(0xF4FFFFFF);
         c.drawPath(cap, ink);
+    }
+
+    /** Christmas Day's extra presents, stacked on the others. */
+    private void morePresents(Canvas c) {
+        ink.setColor(0xFF3F7FD0);
+        c.drawRect(-29f, -15f, -21f, -9f, ink);
+        ink.setColor(0xFFFFFFFF);
+        c.drawRect(-25.7f, -15f, -24.3f, -9f, ink);
+        ink.setColor(0xFF8E4FC2);
+        c.drawRect(-15.5f, -11.5f, -9.5f, -6.5f, ink);
+        ink.setColor(0xFFF2B33D);
+        c.drawRect(-13.2f, -11.5f, -11.8f, -6.5f, ink);
+        ink.setColor(0xFF2E8B4E);
+        c.drawRect(12.5f, -16f, 20.5f, -10f, ink);
+        ink.setColor(0xFFC8322B);
+        c.drawRect(15.8f, -16f, 17.2f, -10f, ink);
     }
 
     private void presents(Canvas c) {

@@ -44,11 +44,16 @@ public class DockDecoration extends RecyclerView.ItemDecoration {
     /** The snow that really collects on the band while the snowfall runs; null draws the fixed drifts instead. */
     private SnowDrift drift;
     private final int[] inWindow = new int[2];
-    /** The Christmas tree standing in that drift, and how it is dressed today (looked up once an hour). */
+    /**
+     * The Christmas tree standing in that drift, and how it is dressed today: looked up once a minute, so that it
+     * changes at local midnight in every time zone.
+     */
     private ChristmasTree tree;
     private int treeDecorations;
     private boolean treeLit, treeGifts;
-    private long treeHour = -1;
+    private long treeMinute = -1;
+    /** 25 December: fairy lights hang from the band's top edge ({@link ChristmasDay}); null on other days. */
+    private ChristmasDay lights;
 
     /**
      * @param translucent the cinematic shelf's band: the artwork and the glow show through it.
@@ -176,8 +181,26 @@ public class DockDecoration extends RecyclerView.ItemDecoration {
         }
         c.drawRoundRect(rect, radius, radius, band);
         c.drawRoundRect(rect, radius, radius, edge);
+        if (snow) followDate();
         if (snow && drift != null) drawDrift(c, parent, radius);
         else if (snow) drawSnow(c, radius);
+        if (snow && lights != null) {
+            // inside the band's top padding, behind the tiles; without the snowfall (reduced motion) they keep still
+            lights.lights(c, rect.left + radius * 0.7f, rect.right - radius * 0.7f, rect.top + 1.5f * density,
+                    density, 64f, 5f, drift == null ? 0f : (android.os.SystemClock.uptimeMillis() % 3_600_000L) / 1000f);
+        }
+    }
+
+    /** What the skin draws by date, read once a minute. */
+    private void followDate() {
+        long minute = System.currentTimeMillis() / 60_000L;
+        if (minute == treeMinute) return;
+        treeMinute = minute;
+        java.time.LocalDate today = NewYear.today();
+        treeDecorations = ChristmasTree.decorations(today);
+        treeLit = ChristmasTree.starLit(today);
+        treeGifts = NewYear.presents(today);
+        lights = !ChristmasDay.is(today) ? null : lights != null ? lights : new ChristmasDay();
     }
 
     /**
@@ -191,15 +214,8 @@ public class DockDecoration extends RecyclerView.ItemDecoration {
         parent.getLocationInWindow(inWindow);
         drift.place(inWindow[0] + l, inWindow[0] + r, inWindow[1] + y, radius * 0.7f, density);
         if (drift.hasTree()) {
-            long hour = System.currentTimeMillis() / 3_600_000L;
             if (tree == null) tree = new ChristmasTree();
-            if (hour != treeHour) {
-                treeHour = hour;
-                java.time.LocalDate today = NewYear.today();
-                treeDecorations = ChristmasTree.decorations(today);
-                treeLit = ChristmasTree.starLit(today);
-                treeGifts = NewYear.presents(today);
-            }
+            tree.christmasDay = lights != null;
             // behind the drift, which is drawn next and so lies in front of its trunk
             tree.draw(c, l + drift.treeX() * density, y, density, drift.treeLoad(), treeDecorations, treeLit, treeGifts,
                     (android.os.SystemClock.uptimeMillis() % 3_600_000L) / 1000f);

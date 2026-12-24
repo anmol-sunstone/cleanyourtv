@@ -28,7 +28,8 @@ import java.util.Random;
  *
  * <p>On the clock screensaver ({@link #ground}) there is no dock: the view keeps a drift of its own along the
  * bottom of the screen, from edge to edge, and draws it and the tree itself, with the whole scene larger than on
- * Home. At the turn of the year it also draws the fireworks, the countdown and the finale ({@link NewYear}).
+ * Home. At the turn of the year it also draws the fireworks, the countdown and the finale ({@link NewYear}), and on
+ * 25 December the sleigh, the greeting and the screensaver's extra scene ({@link ChristmasDay}).
  */
 public final class SnowfallView extends View {
 
@@ -100,6 +101,11 @@ public final class SnowfallView extends View {
     private final Path blade = new Path(), beam = new Path(), heap = new Path();
     private final Path cape = new Path(), hair = new Path(), bristles = new Path(), torso = new Path();
     private final Path hat = new Path();
+    /** A soft white puff, drawn stretched for the powder a flyby raises. */
+    private final android.graphics.Bitmap mist = android.graphics.Bitmap.createBitmap(48, 48,
+            android.graphics.Bitmap.Config.ARGB_8888);
+    private final Paint soft = new Paint(Paint.FILTER_BITMAP_FLAG);
+    private final android.graphics.RectF box = new android.graphics.RectF();
     /** Santa drives the plough. */
     private boolean santa;
     /** The flyer's extra pass through the finale's fireworks: 0 to 1 across the screen, negative when there is none. */
@@ -116,6 +122,14 @@ public final class SnowfallView extends View {
     private boolean finale;
     private String newYearText = "";
     private Runnable finaleOver;
+
+    /** 25 December ({@link ChristmasDay}): the sleigh, the screensaver's fairy lights and Home's large greeting. */
+    private static final float GREETING_SECONDS = 7f;
+    private boolean christmasDay, greeted;
+    private ChristmasDay day;
+    private final ChristmasDay.Flight sleigh = new ChristmasDay.Flight();
+    private float greetingAt = -1f;
+    private String greetingText = "";
 
     public SnowfallView(Context context) {
         super(context);
@@ -147,6 +161,11 @@ public final class SnowfallView extends View {
         beam.lineTo(48f, -25f);
         beam.lineTo(48f, 0f);
         beam.close();
+        Paint glow = new Paint(Paint.ANTI_ALIAS_FLAG);
+        glow.setShader(new android.graphics.RadialGradient(24f, 24f, 24f,
+                new int[] {0xFFFFFFFF, 0x80FFFFFF, 0x00FFFFFF}, new float[] {0f, 0.45f, 1f},
+                android.graphics.Shader.TileMode.CLAMP));
+        new Canvas(mist).drawCircle(24f, 24f, 24f, glow);
         // Santa's hat, seen through the cab's window: it tips back, as the wind would have it.
         hat.moveTo(-36.9f, -21.9f);
         hat.quadTo(-36.2f, -24.6f, -33.4f, -24.3f);
@@ -220,6 +239,18 @@ public final class SnowfallView extends View {
     /** Runs {@code then} once the New Year finale is over, for Home to change into its New Year look. */
     void whenFinaleEnds(Runnable then) {
         finaleOver = then;
+    }
+
+    /** Christmas Day's greeting, large in the middle of the screen for a few seconds; once in this view's life. */
+    void greet() {
+        if (greeted) return;
+        greeted = true;
+        greetingAt = 0f;
+    }
+
+    /** The words {@link #greet} shows: a theme's own greeting, or "Merry Christmas" when it has none. */
+    void greeting(String words) {
+        greetingText = words.isEmpty() ? getResources().getString(R.string.festival_christmas_greeting) : words;
     }
 
     /** Starts {@code flakes} snowflakes falling, already spread down the screen; does nothing if they are falling. */
@@ -364,6 +395,7 @@ public final class SnowfallView extends View {
         }
 
         newYear(c, dt, w, h, ledge, l, r, top);
+        christmasDay(c, dt, w, h, secs);
 
         fresh = false;
         removeCallbacks(frame);
@@ -378,8 +410,13 @@ public final class SnowfallView extends View {
     private void newYear(Canvas c, float dt, float w, float h, boolean ledge, float l, float r, float top) {
         long second = System.currentTimeMillis() / 1000L;
         if (second != skinSecond) {
+            boolean first = skinSecond < 0L;
             skinSecond = second;
             java.time.LocalDateTime t = NewYear.now();
+            boolean today = ChristmasDay.is(t.toLocalDate());
+            // midnight passed with Home on screen
+            if (today && !christmasDay && !first && !ground) greet();
+            christmasDay = today;
             launchGap = NewYear.gap(t);
             volley = NewYear.volley(t);
             int count = NewYear.countdown(t);
@@ -440,6 +477,28 @@ public final class SnowfallView extends View {
         }
     }
 
+    /** Christmas Day's own scene: the screensaver's fairy lights, the sleigh, and the greeting over Home. */
+    private void christmasDay(Canvas c, float dt, float w, float h, float secs) {
+        if (!christmasDay && sleigh.at < 0f && greetingAt < 0f) return;
+        if (day == null) day = new ChristmasDay();
+        if (christmasDay && ground) day.lights(c, -10f * density, w + 10f * density, -2f * density, 1.7f * density,
+                72f, 13f, secs);
+        // the screensaver's scene is larger already
+        if (sleigh.step(dt, christmasDay)) day.fly(c, sleigh, w, h, ground ? unit * 1.05f : unit * 1.25f, secs, ground);
+        if (greetingAt < 0f) return;
+        greetingAt += dt;
+        if (greetingAt >= GREETING_SECONDS) {
+            greetingAt = -1f;
+            return;
+        }
+        float show = Math.min(1f, Math.min(greetingAt / 1.2f, (GREETING_SECONDS - greetingAt) / 1.5f));
+        text.setTextSize(72f * density);
+        text.setColor(0xFFFFDF94);
+        text.setAlpha(Math.round(255 * show));
+        c.drawText(greetingText, w / 2f, h * 0.46f, text);
+        text.setColor(0xFFFFFFFF);
+    }
+
     /**
      * The screensaver's ground: the tree, then in front of its trunk the snow lying along the bottom of the view,
      * column by column, and white from there down to the edge.
@@ -447,8 +506,14 @@ public final class SnowfallView extends View {
     private void drawGround(Canvas c, float w, float h, float floor, float secs) {
         if (drift.hasTree()) {
             java.time.LocalDate today = NewYear.today();
+            tree.christmasDay = ChristmasDay.is(today);
             tree.draw(c, drift.treeX() * unit, floor, unit, drift.treeLoad(), ChristmasTree.decorations(today),
                     ChristmasTree.starLit(today), NewYear.presents(today), secs);
+        }
+        if (christmasDay) {
+            if (day == null) day = new ChristmasDay();
+            day.cottage(c, w * 0.15f, floor, unit * 1.1f, secs);
+            day.snowman(c, w * 0.29f, floor, unit * 0.95f, secs);
         }
         int n = drift.bins();
         float bin = w / n;
@@ -495,28 +560,30 @@ public final class SnowfallView extends View {
 
     /**
      * A flyby's wake: the snow it lifted this frame rises behind the flyer as puffs of powder that are dragged
-     * along after it, slow, hang and thin to nothing. A few clumps are flung at the glass.
+     * along after it, slow, hang and thin to nothing. Most of it is a soft mist, the rest fine flecks.
      */
     private void raisePowder(float thrown, float flyerX, float ground, int dir) {
         carry += thrown;
-        float puff = CLUMP * 1.6f;
+        float puff = CLUMP * 0.7f;
         int made = 0;
         for (int i = 0; i < SPRAY && carry >= puff && made < 9; i++) {
             if (sKind[i] != FREE) continue;
             float area = puff * (0.6f + rnd.nextFloat());
             carry -= area;
             made++;
-            boolean glass = rnd.nextFloat() < 0.035f;
-            sKind[i] = glass ? AT_GLASS : POWDER;
+            // most of it is a fine mist, the rest flecks that catch the light; sHit below 0 marks a fleck
+            boolean fleck = rnd.nextFloat() < 0.45f;
+            sKind[i] = POWDER;
             sArea[i] = area;
-            sr[i] = (glass ? 1.2f : 0.9f) * (float) Math.sqrt(area / Math.PI) * unit;
+            sr[i] = fleck ? (0.6f + rnd.nextFloat() * 0.9f) * unit
+                    : 5.2f * (float) Math.sqrt(area / Math.PI) * unit;
             // it leaves the ground a little behind him, where the air closes in again
             sx[i] = flyerX - dir * (4f + rnd.nextFloat() * 50f) * unit;
             sy[i] = ground - rnd.nextFloat() * 5f * unit;
             svx[i] = dir * drift.speed() * (0.1f + 0.5f * rnd.nextFloat()) + (rnd.nextFloat() - 0.5f) * 70f;
-            svy[i] = -(glass ? 230f + rnd.nextFloat() * 170f : 50f + rnd.nextFloat() * rnd.nextFloat() * 260f);
+            svy[i] = -(fleck ? 90f + rnd.nextFloat() * 240f : 40f + rnd.nextFloat() * rnd.nextFloat() * 200f);
             sAge[i] = 0f;
-            sHit[i] = 0.35f + rnd.nextFloat() * 0.4f;
+            sHit[i] = fleck ? -1f : 1f;
         }
         if (carry > puff * 14f) carry = puff * 14f;
     }
@@ -611,11 +678,13 @@ public final class SnowfallView extends View {
         c.drawCircle(11f, -31f, 7.6f, ink);
         ink.setColor(0xFF0E0E12);
         c.drawPath(hair, ink);
-        line.setColor(0xFFB3261E);
-        line.setStrokeWidth(0.75f);
-        c.drawLine(13.2f, -36.6f, 12.2f, -35.2f, line);
-        c.drawLine(12.2f, -35.2f, 13.6f, -35f, line);
-        c.drawLine(13.6f, -35f, 12.8f, -33.6f, line);
+        // the scar: a lightning bolt over the leading eyebrow, the colour of an old scar. Thin, slanted and
+        // off the middle of the forehead, so that it cannot be read as a mark put there.
+        line.setColor(0xFF8C5A4A);
+        line.setStrokeWidth(0.6f);
+        c.drawLine(15.6f, -36.3f, 13.6f, -35.3f, line);
+        c.drawLine(13.6f, -35.3f, 15.5f, -34.7f, line);
+        c.drawLine(15.5f, -34.7f, 14f, -33.4f, line);
         ink.setColor(0x38FFFFFF);
         c.drawCircle(10.6f, -30.4f, 2.7f, ink);
         c.drawCircle(16.2f, -30.4f, 2.5f, ink);
@@ -688,8 +757,16 @@ public final class SnowfallView extends View {
                     sKind[i] = FREE;
                     continue;
                 }
-                rad *= 1f + 1.1f * t;
-                alpha = Math.round(210 * (1f - t) * (1f - t));
+                if (sHit[i] < 0f) {
+                    alpha = Math.round(230 * (1f - t) * (0.75f + 0.25f * (float) Math.sin(sAge[i] * 19f + i)));
+                } else {
+                    // mist: a soft-edged puff that swells and thins, never a disc with an edge
+                    rad *= 1f + 1.6f * t;
+                    soft.setAlpha(Math.round(215 * Math.min(1f, t * 9f) * (1f - t) * (1f - t)));
+                    box.set(sx[i] - rad, sy[i] - rad, sx[i] + rad, sy[i] + rad);
+                    c.drawBitmap(mist, null, box, soft);
+                    continue;
+                }
             } else if (kind == FADING) {
                 alpha = Math.round(235 * (1f - sAge[i] / 0.45f));
                 if (alpha <= 0) {

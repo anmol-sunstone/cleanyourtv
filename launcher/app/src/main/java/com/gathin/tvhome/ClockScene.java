@@ -153,12 +153,20 @@ final class ClockScene {
             if (content instanceof android.widget.LinearLayout) {
                 greeting = new android.widget.TextView(ctx);
                 greeting.setTextColor(0xD9FFE9A8);
-                greeting.setTextSize(20f);
+                greeting.setTextSize(greetingSize());
                 greeting.setShadowLayer(8f, 0f, 2f, 0xA0000000);
                 greeting.setPadding(Math.round(6f * ctx.getResources().getDisplayMetrics().density),
                         Math.round(10f * ctx.getResources().getDisplayMetrics().density), 0, 0);
                 greeting.setText(festival.greetingText(ctx.getResources()));
-                ((android.widget.LinearLayout) content).addView(greeting);
+                try {
+                    greeting.setTypeface(ctx.getResources().getFont(R.font.outfit_light));
+                } catch (RuntimeException e) {
+                    // the system's own typeface will do
+                }
+                // its own width: at the clock's, a narrow time such as 11:11 cut the greeting's second word off
+                greeting.setSingleLine(true);
+                ((android.widget.LinearLayout) content).addView(greeting, new android.widget.LinearLayout.LayoutParams(
+                        android.view.ViewGroup.LayoutParams.WRAP_CONTENT, android.view.ViewGroup.LayoutParams.WRAP_CONTENT));
             }
             // after the finale the pictures are the New Year's: read the collection again and show one
             snow.whenFinaleEnds(() -> {
@@ -286,13 +294,21 @@ final class ClockScene {
     private void followSkin() {
         if (snow == null) return;
         if (festival.active(NewYear.today())) {
-            if (greeting != null) greeting.setText(festival.greetingText(greeting.getResources()));
+            if (greeting != null) {
+                greeting.setText(festival.greetingText(greeting.getResources()));
+                greeting.setTextSize(greetingSize());
+            }
             return;
         }
         snow.stop();
         ((android.view.ViewGroup) snow.getParent()).removeView(snow);
         snow = null;
         if (greeting != null) greeting.setVisibility(View.GONE);
+    }
+
+    /** The greeting under the date, sp: larger on Christmas Day. */
+    private static float greetingSize() {
+        return ChristmasDay.is(NewYear.today()) ? 36f : 20f;
     }
 
     private void moveClock() {
@@ -309,7 +325,9 @@ final class ClockScene {
         int maxY = Math.max(0, parent.getHeight() - content.getHeight());
         // with the snow scene the clock keeps to the upper left, clear of the tree, the snow on the ground and the New Year's countdown
         float x = maxX * (snow != null ? 0.06f + 0.4f * random.nextFloat() : 0.1f + 0.8f * random.nextFloat());
-        float y = maxY * (snow != null ? 0.06f + 0.2f * random.nextFloat() : 0.1f + 0.8f * random.nextFloat());
+        // on Christmas Day it stays higher still, above the sleigh's way
+        float down = ChristmasDay.is(NewYear.today()) ? 0.03f : 0.2f;
+        float y = maxY * (snow != null ? 0.06f + down * random.nextFloat() : 0.1f + 0.8f * random.nextFloat());
         content.setX(x);
         content.setY(y);
         if (parent.getWidth() > 0 && parent.getHeight() > 0) {

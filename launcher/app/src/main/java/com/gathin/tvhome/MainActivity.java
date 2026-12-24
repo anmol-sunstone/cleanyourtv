@@ -1155,6 +1155,7 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
                 snow = new SnowfallView(this);
                 snowDrift.flyby(festival.broom);
                 snow.santa(festival.santa);
+                snow.greeting(festival.greeting);
                 snow.collectOn(snowDrift, () -> grid.invalidate());
                 // midnight passed with Home on screen: after the finale, Home takes its New Year look
                 snow.whenFinaleEnds(this::recreate);
@@ -3176,7 +3177,11 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
             bats.play(16, 2800, () -> root.removeView(bats));
             return;
         }
-        if (festival.isChristmas()) return;   // its snow falls all the time Home is showing (onResume)
+        if (festival.isChristmas()) {
+            // its snow falls all the time Home is showing (onResume); the day itself opens with a large greeting
+            if (snow != null && ChristmasDay.is(NewYear.today())) snow.greet();
+            return;
+        }
         PetalShowerView shower = new PetalShowerView(this);
         root.addView(shower, new FrameLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
