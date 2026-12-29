@@ -3103,7 +3103,7 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
      * network whose flame follows the connection, and a marigold for Settings that turns when focused. Halloween
      * has its own: a bat for Inputs that flaps, a jack-o'-lantern whose face glows while online, and a ghost for
      * Settings that floats up. So has Christmas: a jingle bell that swings, an Advent candle whose flame follows the
-     * connection, and a snowflake that turns.
+     * connection, and a snowflake that turns; in its New Year look two glasses that clink and a sparkler.
      */
     private void applyFestiveSkin(TextView inputs, TextView settings) {
         if (festival.isHalloween()) {

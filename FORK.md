@@ -123,8 +123,8 @@ stay until you run `tools/theme.sh --reset`. To get the skin with your own theme
 
 ## Cost
 
-- **Size:** the APK is 614,745 B (about 600 KB) as built for the test TV. The main repo's limit is 589,824 B,
-  so this branch is about 24 KB over it and fails that repo's size check. The main repo's README on this branch
+- **Size:** the APK is 620,857 B (about 606 KB) as built for the test TV. The main repo's limit is 589,824 B,
+  so this branch is about 30 KB over it and fails that repo's size check. The main repo's README on this branch
   still says "about 572 KB"; that figure describes the main repo's launcher, not this one.
 - **CPU:** the snow redraws about 30 times a second. On the Sony BRAVIA 4K UR3 the launcher used about 12% of
   one of its four CPU cores while idle on Home, against about 0% without the snow. With the screensaver's
@@ -151,11 +151,17 @@ Checked from screenshots taken over ADB:
 - On the VH22, on 25 December 2026: the screensaver's Christmas Day scene (the fairy lights, the cottage, the
   snowman, the star's glow, the larger greeting, the first sleigh from the left); on Home, the dock's fairy lights
   and the star's glow.
+- On the UR3, on 30 December 2026: Home's New Year look, with the welcome rockets; and, with a build whose clock was
+  shifted and whose sound was turned down to nothing, the last minute counted down, the finale with the year in sparks
+  and the confetti, the plough with the party hat clearing it from the left, the booms' players starting with the
+  bursts and let go afterwards, and the finale on the screensaver. Home kept to about 30 frames a second in the finale.
+- On the VH22, on 30 December 2026: Home's New Year look, with the welcome rockets.
 
-Not checked: on Christmas Day, the sleigh and the large greeting on Home, the sleigh's later crossings and the
+Not checked: how the midnight sound sounds on a TV; the last hours of the 31st with their greeting in hours; the
+glasses' clink in motion; on Christmas Day, the sleigh and the large greeting on Home, the sleigh's later crossings and the
 lights with `reduced_motion` on; the candle going out when the TV is offline; how the bell swing, the snowflake turn and the flame's
 flicker look in motion; the tree shedding its snow, for the plough or the broom; the broom's New Year parts on
-Home; the fireworks of 30 December and of the daytime of the 31st; the volleys of 1 to 6 January; Santa's plough on Home, driving from the right, and with its sack empty from Christmas Day;
+Home; the volleys from 31 December to 6 January other than the finale; Santa's plough on Home, driving from the right, and with its sack empty from Christmas Day;
 and the screensaver's load over many hours.
 
 ## What changed in the code

@@ -113,7 +113,7 @@ public final class SnowfallView extends View {
     private float skyPass = -1f;
     private int skyDir = 1, skyPasses;
 
-    /** The turn of the year ({@link NewYear}): fireworks, the last ten seconds counted down, and the finale. */
+    /** The turn of the year ({@link NewYear}): fireworks, the last minute counted down, and the finale. */
     private static final String[] COUNT = {"", "1", "2", "3", "4", "5", "6", "7", "8", "9", "10"};
     /** How soon after Home or the screensaver appears it is welcomed with a few rockets, and how often at most. */
     private static final long WELCOME_AFTER_MS = 1500, WELCOME_EVERY_MS = 180_000;
@@ -453,7 +453,7 @@ public final class SnowfallView extends View {
 
     /**
      * The turn of the year. The date is read once a second: it says how often a firework goes up, whether the
-     * last ten seconds of the year are being counted down, and whether the finale is on. Rockets start from the
+     * last minute of the year is being counted down, and whether the finale is on. Rockets start from the
      * dock's top edge and burst over the upper part of the picture.
      */
     private void newYear(Canvas c, float dt, float w, float h, boolean ledge, float l, float r, float top) {
@@ -515,9 +515,9 @@ public final class SnowfallView extends View {
             wordUntil = SystemClock.uptimeMillis() + (long) (WORD_SECONDS * 1000f);
             // the year, over the middle of the picture: beside the clock on Home, under it on the screensaver
             if (fireworks == null) fireworks = new Fireworks(density);
-            text.setTextSize(170f * density);
+            text.setTextSize((ground ? 130f : 170f) * density);
             fireworks.launchWord(Integer.toString(NewYear.year(NewYear.today())), text, w / 2f,
-                    ledge ? top : h * 0.72f, h * (ground ? 0.52f : 0.31f));
+                    ledge ? top : h * 0.72f, h * (ground ? 0.66f : 0.31f));
         }
         if (finale && confetti == null) confetti = new Confetti();
         if (confetti != null) {
@@ -525,7 +525,6 @@ public final class SnowfallView extends View {
             confetti.step(c, dt, w, h, finale ? (SystemClock.uptimeMillis() - finaleAt) / 1000f : -1f,
                     ledge ? drift : null, l, top, unit, density, out);
         }
-        // a method reference per frame only while the finale is on
         if (fireworks != null) fireworks.onBurst = finale && booms != null ? booms::burst : null;
         if (fireworks != null) fireworks.step(c, dt, ledge ? l : 0f, ledge ? r : 0f, top);
         if (skyPass >= 0f) {
@@ -549,7 +548,7 @@ public final class SnowfallView extends View {
             float show = Math.max(0f, Math.min(1f, e / 0.6f) * Math.min(1f, (NewYear.FINALE_SECONDS - e) / 6f));
             text.setTextSize(64f * density);
             text.setAlpha(Math.round(255 * show));
-            c.drawText(newYearText, w / 2f, h * (ground ? 0.76f : 0.56f), text);
+            c.drawText(newYearText, w / 2f, h * (ground ? 0.87f : 0.56f), text);
         }
     }
 

@@ -14,7 +14,7 @@ import androidx.annotation.Nullable;
 import java.util.Random;
 
 /**
- * A sparkler for the network pill in the Christmas skin's New Year days, in place of the Advent candle. It follows
+ * A sparkler for the network pill in the Christmas skin's New Year look, in place of the Advent candle. It follows
  * the connection the way the candle's flame does: it fizzes while the TV is online, with more and longer sparks
  * for a stronger signal (1 to 4), holds a steady spray on Ethernet, and when the connection drops it is a spent
  * stick with a wisp of smoke. Drawn with lines, no pictures; frames run at about 15 fps only while it fizzes.

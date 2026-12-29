@@ -10,7 +10,8 @@ import java.util.Locale;
  * A festive skin set by a theme's config.json: {@code festival} (or {@code seasonal_skin}), {@code festival_until},
  * {@code greeting} and {@code accent_color}. While it is active the pills get festive icons (a diya for the
  * network, a bell for Inputs, a marigold for Settings; for {@code halloween} a jack-o'-lantern, a bat and a
- * ghost; for {@code christmas} an Advent candle, a jingle bell and a snowflake), the greeting is replaced and the focus glow takes the accent colour. It switches itself off after
+ * ghost; for {@code christmas} an Advent candle, a jingle bell and a snowflake, and from 30 December a sparkler and two
+ * glasses for the first two), the greeting is replaced and the focus glow takes the accent colour. It switches itself off after
  * {@code festival_until}, so nobody has to remember to undo it.
  */
 final class Festival {
