@@ -43,12 +43,35 @@ public class NewYearTest {
     }
 
     @Test
-    public void theLastTenSecondsAreCountedDown() {
-        assertEquals(0, NewYear.countdown(at(2026, 12, 31, 23, 59, 49)));
+    public void theLastMinuteIsCountedDown() {
+        assertEquals(0, NewYear.countdown(at(2026, 12, 31, 23, 58, 59)));
+        assertEquals(60, NewYear.countdown(at(2026, 12, 31, 23, 59, 0)));
         assertEquals(10, NewYear.countdown(at(2026, 12, 31, 23, 59, 50)));
         assertEquals(1, NewYear.countdown(at(2026, 12, 31, 23, 59, 59)));
         assertEquals(0, NewYear.countdown(at(2027, 1, 1, 0, 0, 0)));
         assertEquals(0, NewYear.countdown(at(2026, 12, 30, 23, 59, 55)));
+    }
+
+    @Test
+    public void theGreetingCountsTheEvesLastSixHours() {
+        assertEquals(0, NewYear.minutesLeft(at(2026, 12, 31, 17, 59, 59)));
+        assertEquals(360, NewYear.minutesLeft(at(2026, 12, 31, 18, 0, 0)));
+        assertEquals(312, NewYear.minutesLeft(at(2026, 12, 31, 18, 48, 30)));
+        assertEquals(1, NewYear.minutesLeft(at(2026, 12, 31, 23, 59, 59)));
+        assertEquals(0, NewYear.minutesLeft(at(2027, 1, 1, 0, 0, 0)));
+        assertEquals(0, NewYear.minutesLeft(at(2026, 12, 30, 20, 0, 0)));
+    }
+
+    @Test
+    public void theGlowTurnsToChampagneUnlessTheThemeChoseItsOwn() {
+        LocalDate before = LocalDate.of(2026, 12, 29), eve = LocalDate.of(2026, 12, 30);
+        for (String warm : new String[] {"", "#FFC46B"}) {
+            Festival f = Festival.parse("christmas", "2027-01-06", "", warm);
+            assertEquals(Festival.CANDLELIGHT, f.accentColor(before));
+            assertEquals(Festival.CHAMPAGNE, f.accentColor(eve));
+        }
+        assertEquals(0xFF3366FF, Festival.parse("christmas", "", "", "#3366FF").accentColor(eve));
+        assertEquals(Festival.DEFAULT_ACCENT, Festival.parse("diwali", "", "", "").accentColor(eve));
     }
 
     @Test
@@ -64,34 +87,39 @@ public class NewYearTest {
 
     @Test
     public void fireworksComeMoreOftenAsTheEveningOfThe31stGoesOn() {
-        assertEquals(420f, NewYear.gap(at(2026, 12, 30, 20, 0, 0)), 0f);
-        assertEquals(300f, NewYear.gap(at(2026, 12, 31, 9, 0, 0)), 0f);
+        assertEquals(60f, NewYear.gap(at(2026, 12, 30, 20, 0, 0)), 0f);
+        assertEquals(60f, NewYear.gap(at(2026, 12, 31, 9, 0, 0)), 0f);
         float before = NewYear.gap(at(2026, 12, 31, 18, 0, 0));
         for (int minute = 1; minute < 360; minute++) {
             float now = NewYear.gap(at(2026, 12, 31, 18 + minute / 60, minute % 60, 0));
             assertTrue("minute " + minute, now <= before);
             before = now;
         }
-        assertTrue(NewYear.gap(at(2026, 12, 31, 23, 59, 0)) <= 25f);
+        assertTrue(NewYear.gap(at(2026, 12, 31, 23, 59, 0)) <= 6f);
+        assertTrue(NewYear.gap(at(2026, 12, 31, 23, 59, 59)) >= 5f);
+        assertEquals(60f, NewYear.gap(at(2027, 1, 1, 12, 0, 0)), 0f);
         assertEquals(240f, NewYear.gap(at(2027, 1, 3, 20, 0, 0)), 0f);
         assertEquals(3, NewYear.volley(at(2027, 1, 3, 20, 0, 0)));
-        assertEquals(1, NewYear.volley(at(2026, 12, 31, 20, 0, 0)));
+        assertEquals(2, NewYear.volley(at(2026, 12, 31, 20, 0, 0)));
+        assertEquals(3, NewYear.volley(at(2026, 12, 30, 20, 0, 0)));
     }
 
     @Test
-    public void presentsLieUnderTheTreeFromChristmasDayToNewYearsEve() {
+    public void presentsLieUnderTheTreeFromChristmasDayToThe29th() {
         assertFalse(NewYear.presents(LocalDate.of(2026, 12, 24)));
         assertTrue(NewYear.presents(LocalDate.of(2026, 12, 25)));
-        assertTrue(NewYear.presents(LocalDate.of(2026, 12, 31)));
+        assertTrue(NewYear.presents(LocalDate.of(2026, 12, 29)));
+        assertFalse(NewYear.presents(LocalDate.of(2026, 12, 30)));
         assertFalse(NewYear.presents(LocalDate.of(2027, 1, 1)));
     }
 
     @Test
-    public void newYearPicturesShowOnlyInJanuaryWhileTheSkinIsOn() {
+    public void newYearPicturesShowOnlyInTheNewYearLook() {
         File sleigh = new File("01-sleigh-night.jpg"), fire = new File("02-fireplace.jpg");
         File rockets = new File("ny-01-fireworks.jpg"), street = new File("NY-02-street.JPG");
         List<File> all = Arrays.asList(sleigh, fire, rockets, street);
-        assertEquals(Arrays.asList(sleigh, fire), NewYear.pictures(all, true, LocalDate.of(2026, 12, 31)));
+        assertEquals(Arrays.asList(sleigh, fire), NewYear.pictures(all, true, LocalDate.of(2026, 12, 29)));
+        assertEquals(Arrays.asList(rockets, street), NewYear.pictures(all, true, LocalDate.of(2026, 12, 30)));
         assertEquals(Arrays.asList(rockets, street), NewYear.pictures(all, true, LocalDate.of(2027, 1, 1)));
         assertEquals(Arrays.asList(sleigh, fire), NewYear.pictures(all, false, LocalDate.of(2027, 1, 7)));
         assertEquals(Arrays.asList(sleigh, fire), NewYear.pictures(all, false, LocalDate.of(2027, 7, 1)));

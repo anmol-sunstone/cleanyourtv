@@ -23,7 +23,7 @@ CC BY-SA pictures stay under CC BY-SA. Each picture's credit also shows under th
 - `07-snowy-street.jpg`: "Mannerheimintie on a snowy December evening.jpg" by JIP, CC BY-SA 4.0
   https://commons.wikimedia.org/wiki/File:Mannerheimintie_on_a_snowy_December_evening.jpg
 
-The four New Year pictures (`ny-*.jpg`, shown only from 1 January until the skin ends) are photos from Wikimedia
+The four New Year pictures (`ny-*.jpg`, shown only from 30 December until the skin ends) are photos from Wikimedia
 Commons too, rebuilt by `prepare_newyear_wallpapers.py` with the same changes as the photos above:
 
 - `ny-01-melbourne.jpg`: "Melbourne New Year 2014 (11726618003).jpg" by Chris Phutully, CC BY 2.0

@@ -9,11 +9,12 @@ import java.util.Locale;
 
 /**
  * How the Christmas skin turns into the new year, by the TV's own date. Christmas stays whole until 29 December.
- * On the 30th and 31st it is still Christmas with two additions: the greeting counts down to the new year and a
- * firework goes up now and then, more often as the evening of the 31st goes on. The last ten seconds of the year
- * are counted down on screen, the first minute of the new one is a finale of fireworks, and from then until the
- * skin ends the pictures are the theme's New Year ones ({@link #pictures}), the candle is a sparkler and the
- * presents are gone from under the tree. The clock screensaver's snow scene goes by the same dates.
+ * From the 30th until the skin ends it has its New Year look ({@link #look}): the theme's New Year pictures
+ * ({@link #pictures}), a sparkler for the candle, two glasses for the bell, a champagne glow, a tree in gold and
+ * silver with no presents under it, and a driver in a party hat where Santa sat. The snow stays. Fireworks go up
+ * about once a minute, more often through the evening of the 31st, when the greeting counts the hours and
+ * minutes left; the last minute of the year is counted down on screen and the first one of the new year is a
+ * finale. The clock screensaver's snow scene goes by the same dates.
  */
 final class NewYear {
 
@@ -48,6 +49,11 @@ final class NewYear {
         return day.getMonthValue() == 12 && day.getDayOfMonth() >= 30 ? EVE : CHRISTMAS;
     }
 
+    /** Whether the skin has its New Year look on this day: from 30 December on. */
+    static boolean look(LocalDate day) {
+        return phase(day) != CHRISTMAS;
+    }
+
     /** Days until 1 January on 30 December (2) and on New Year's Eve (1); 0 on any other day. */
     static int daysToNewYear(LocalDate day) {
         return phase(day) == EVE ? 32 - day.getDayOfMonth() : 0;
@@ -58,10 +64,19 @@ final class NewYear {
         return day.getMonthValue() == 12 ? day.getYear() + 1 : day.getYear();
     }
 
-    /** The number to show in the last ten seconds of the year, 10 down to 1; 0 at any other time. */
+    /**
+     * Minutes left of the year from six in the evening of New Year's Eve, 360 down to 1, for the greeting; 0 at
+     * any other time. A minute that has begun counts whole, so it goes down as the clock beside it goes up.
+     */
+    static int minutesLeft(LocalDateTime t) {
+        if (t.getMonthValue() != 12 || t.getDayOfMonth() != 31 || t.getHour() < 18) return 0;
+        return 24 * 60 - t.getHour() * 60 - t.getMinute();
+    }
+
+    /** The number to show in the last minute of the year, 60 down to 1; 0 at any other time. */
     static int countdown(LocalDateTime t) {
         if (t.getMonthValue() != 12 || t.getDayOfMonth() != 31 || t.getHour() != 23 || t.getMinute() != 59) return 0;
-        return t.getSecond() >= 50 ? 60 - t.getSecond() : 0;
+        return 60 - t.getSecond();
     }
 
     /** Seconds into the finale during the first minute of the year; -1 at any other time. */
@@ -71,37 +86,38 @@ final class NewYear {
     }
 
     /**
-     * The usual wait between fireworks, seconds; 0 while there are none. On 30 December one every seven minutes;
-     * on the 31st one every five minutes until six in the evening, then steadily more often, down to one every
-     * twenty seconds in the last minutes of the year; in the finale about three a second; afterwards a small
-     * volley every four minutes.
+     * The usual wait between volleys of fireworks, seconds; 0 while there are none. About a minute on 30 December
+     * and until six in the evening of the 31st; then half a minute, steadily less, ten seconds at eleven and five
+     * as the year ends; in the finale about three rockets a second; a minute again on 1 January and four after it.
      */
     static float gap(LocalDateTime t) {
         int phase = phase(t.toLocalDate());
         if (phase == CHRISTMAS) return 0f;
-        if (phase == NEW_YEAR) return finale(t) >= 0f ? 0.35f : 240f;
-        if (t.getDayOfMonth() == 30) return 420f;
+        if (phase == NEW_YEAR) return finale(t) >= 0f ? 0.35f : t.getDayOfMonth() == 1 ? 60f : 240f;
+        if (t.getDayOfMonth() == 30) return 60f;
         float evening = t.getHour() + t.getMinute() / 60f - 18f;
-        return evening <= 0f ? 300f : Math.max(20f, 300f - evening * 47f);
+        if (evening < 0f) return 60f;
+        return evening < 5f ? 30f - 4f * evening : 10f - 5f * (evening - 5f);
     }
 
-    /** How many rockets go up together: one on the 30th and 31st and in the finale, up to three afterwards. */
+    /** How many rockets go up together at most: three, two in the evening of the 31st, one in the finale. */
     static int volley(LocalDateTime t) {
-        return phase(t.toLocalDate()) == NEW_YEAR && finale(t) < 0f ? 3 : 1;
+        if (finale(t) >= 0f) return 1;
+        return minutesLeft(t) > 0 ? 2 : 3;
     }
 
-    /** Presents lie under the tree from Christmas Day to New Year's Eve. */
+    /** Presents lie under the tree from Christmas Day until the New Year look begins. */
     static boolean presents(LocalDate day) {
-        return day.getMonthValue() == 12 && day.getDayOfMonth() >= 25;
+        return day.getMonthValue() == 12 && day.getDayOfMonth() >= 25 && !look(day);
     }
 
     /**
      * The pictures to rotate on this day. A theme's New Year pictures ({@link #PICTURE_PREFIX}) are shown, alone,
-     * only while the Christmas skin is on in January; on every other day they are left out. A collection that
-     * would end up empty is returned whole, so a theme with no New Year pictures keeps its own all January.
+     * only while the Christmas skin has its New Year look; on every other day they are left out. A collection that
+     * would end up empty is returned whole, so a theme with no New Year pictures keeps its own.
      */
     static List<File> pictures(List<File> all, boolean christmasSkinOn, LocalDate day) {
-        boolean newYear = christmasSkinOn && phase(day) == NEW_YEAR;
+        boolean newYear = christmasSkinOn && look(day);
         List<File> kept = new ArrayList<>();
         for (File f : all) {
             if (f.getName().toLowerCase(Locale.ROOT).startsWith(PICTURE_PREFIX) == newYear) kept.add(f);

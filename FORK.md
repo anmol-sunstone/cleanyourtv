@@ -15,14 +15,14 @@ because this build is over its APK size limit (see [Cost](#cost)).
 
 | Where | What you see |
 |---|---|
-| Network button | An Advent candle. Its flame follows the connection: taller with a stronger Wi-Fi signal, steady on Ethernet, out with a wisp of smoke when the TV is offline. The wax is full height until 1 December and a little shorter each day until the 25th |
-| Inputs button | A gold bell with holly that swings twice when focused |
+| Network button | An Advent candle (from 30 December a sparkler, which follows the connection the same way). Its flame follows the connection: taller with a stronger Wi-Fi signal, steady on Ethernet, out with a wisp of smoke when the TV is offline. The wax is full height until 1 December and a little shorter each day until the 25th |
+| Inputs button | A gold bell with holly that swings twice when focused; from 30 December two champagne glasses that clink |
 | Settings button | A snowflake that turns when focused |
 | Home | Snow falling for as long as Home is on screen; it stops when you leave Home |
 | Dock | The snow that falls over the dock collects on its top edge. When enough has collected (about every four to five minutes) a small red plough drives along the dock and clears it, alternately from the left and from the right, throwing the snow off; a few clumps hit the inside of the screen and slide down |
-| Tree | A Christmas tree at the right end of the dock. It gains lights and baubles as the 25th nears, its star is lit from Christmas Day, and presents lie under it from the 25th to the 31st. Snow settles on its branches and slides off when they are full |
-| Greeting | "39 sleeps to Christmas" for the 60 days before the 25th, "Merry Christmas" from the 25th to the 29th, "2 days to 2027" on the 30th, "New Year's Eve" on the 31st, "Happy New Year" in January (English only) |
-| Focus glow | Candlelight (`#FFC46B`) |
+| Tree | A Christmas tree at the right end of the dock. It gains lights and baubles as the 25th nears, its star is lit from Christmas Day, and presents lie under it from the 25th to the 29th. Snow settles on its branches and slides off when they are full |
+| Greeting | "39 sleeps to Christmas" for the 60 days before the 25th, "Merry Christmas" from the 25th to the 29th, "2 days to 2027" on the 30th, "New Year's Eve" on the 31st, "5 h 12 min to 2027" from six that evening, "Happy New Year" in January (English only) |
+| Focus glow | Candlelight (`#FFC46B`), champagne (`#F7E3A6`) in the New Year look |
 
 ### Plough, Santa or broom
 
@@ -31,7 +31,7 @@ Whoever applies the theme chooses who clears the snow, with one line in the them
 | `snow_clearer` | What clears the snow |
 |---|---|
 | `"plough"` (the default) | The small red plough, as above |
-| `"santa"` | The same plough with Santa at the wheel, his sack in the back (presents sticking out until Christmas Eve, empty from the 25th), antlers on the bonnet and a red nose for a headlight. It ploughs exactly as the plain one does |
+| `"santa"` | The same plough with Santa at the wheel, his sack in the back (presents sticking out until Christmas Eve, empty from the 25th), antlers on the bonnet and a red nose for a headlight. It ploughs exactly as the plain one does. In the New Year look someone in a gold party hat drives instead, without the sack, antlers and nose |
 | `"broom"` | A young wizard in round glasses, with untidy black hair, a scar on his forehead and a red and gold scarf, flying low over the snow on a racing broom after a small winged golden ball |
 
 The broom never touches the snow. He crosses in six seconds; the air he drags along lifts about three quarters
@@ -67,13 +67,15 @@ The skin goes by the TV's own date:
 | When | What changes |
 |---|---|
 | Until 29 December | Christmas, as above, with the extra scene on the 25th |
-| 30 and 31 December | Still Christmas. The greeting counts down to the new year and a firework goes up now and then, more often through the evening of the 31st |
-| The last ten seconds of the year | Counted down on screen, 10 to 1 |
-| The first minute of 1 January | A finale of fireworks with "Happy New Year 2027" |
-| 1 to 6 January | The pictures are the theme's New Year ones, the candle is a sparkler, the presents are gone, and a small volley of fireworks goes up every few minutes. The snow, the plough and the tree stay |
+| From 30 December | The New Year look: the theme's New Year pictures, a sparkler for the candle, two champagne glasses for the bell, a champagne glow, and a tree in gold and silver with no presents. The snow, the plough and the tree stay. Three to five rockets go up when Home or the screensaver appears (at most every three minutes), then two or three about once a minute |
+| 31 December, from six in the evening | The greeting counts the hours and minutes, and fireworks go up every half a minute, down to every five seconds as the year ends |
+| The last minute of the year | Counted down on screen, the last ten seconds larger |
+| The first minute of 1 January | A finale of fireworks with "Happy New Year 2027", the year written in sparks three times, and gold confetti that settles on the dock's snow until the plough (or the broom) comes for it |
+| 1 to 6 January | The New Year look goes on, with fireworks about once a minute on the 1st and every four minutes after it |
 | From 7 January | The skin is off |
 
-The fireworks are silent: the skin makes no sound at all.
+The skin is silent unless the theme sets `"midnight_sound": true`: then the fireworks of the first minute of the year are
+heard as distant booms, at the TV's own volume, and not when something else is already playing.
 
 ### Screensaver
 
@@ -89,7 +91,7 @@ It is not turned on for you: see [Use it](#use-it).
 
 The `christmas` theme adds seven pictures that change every 20 minutes, in order, each with its photographer's
 name under the buttons: the main repo's own sleigh illustration first, then six photos from Wikimedia Commons.
-Four more Commons photos of New Year fireworks (`wallpapers/ny-*.jpg`) take their place from 1 January; any
+Four more Commons photos of New Year fireworks (`wallpapers/ny-*.jpg`) take their place from 30 December; any
 theme can do the same by starting a picture's file name with `ny-`.
 Authors and licences are in [`themes/christmas/CREDITS.md`](themes/christmas/CREDITS.md).
 
@@ -108,7 +110,9 @@ the icons stay still. The dock's fairy lights still hang there on Christmas Day,
    `"snow_clearer": "plough"` to `"snow_clearer": "santa"` or `"snow_clearer": "broom"` in
    `themes/christmas/config.json` and push the theme again. Changing it back and pushing again brings the plain
    plough back; nothing needs rebuilding.
-4. For the screensaver, pick "Clock" in the TV's screensaver settings, or over ADB:
+4. To hear the midnight fireworks, add `"midnight_sound": true` to the same file and push the theme again. The TV has
+   to show Home or the Clock screensaver at midnight, with nothing else playing.
+5. For the screensaver, pick "Clock" in the TV's screensaver settings, or over ADB:
    `tools/tv.py 'settings put secure screensaver_components com.gathin.tvhome/.ClockDream'`.
    Note the TV's current value first (`settings get secure screensaver_components`) so you can put it back.
 
@@ -160,13 +164,13 @@ All in `launcher/app/src/main/java/com/gathin/tvhome/` unless a path is given.
 
 - New: `ChristmasDay` (the sleigh, the fairy lights, the cottage and the snowman), `CandleDrawable`, `ChristmasIconDrawable`, `SnowfallView` (the snow, the plough, the thrown snow, the
   screensaver's ground), `SnowDrift` (the collected snow and when the plough is due), `ChristmasTree`,
-  `NewYear` (what happens on which date), `Fireworks`, `SparklerDrawable`; the broom's flyer, his wake and his
+  `NewYear` (what happens on which date), `Fireworks`, `Confetti`, `Booms` (the midnight sound, worked out in code), `SparklerDrawable`; the broom's flyer, his wake and his
   New Year passes are in `SnowfallView` and `SnowDrift`, and Santa, his sack and the antlers in `SnowfallView`
-- Changed: `Festival` (the `christmas` name, the greetings, the candle's height, `snow_clearer`), `MainActivity` (applies the
+- Changed: `Festival` (the `christmas` name, the greetings, the candle's height, the glow, `snow_clearer`, `midnight_sound`), `MainActivity` (applies the
   skin, starts and stops the snow, changes look when the date does), `DockDecoration` (the dock's snow and the
-  tree), `Config` (leaves the `ny-` pictures out except in the skin's January), `ClockScene` (the screensaver's
+  tree), `Config` (leaves the `ny-` pictures out except in the New Year look), `ClockScene` (the screensaver's
   snow scene and greeting), `strings.xml` (English strings)
-- Tests: `FestivalTest`, `SnowDriftTest`, `ChristmasTreeTest`, `ChristmasDayTest`, `NewYearTest`
+- Tests: `FestivalTest`, `SnowDriftTest`, `ChristmasTreeTest`, `ChristmasDayTest`, `NewYearTest`, `BoomsTest`
 - Theme: `themes/christmas/` and its row in `themes/README.md`
 
 ## Licence

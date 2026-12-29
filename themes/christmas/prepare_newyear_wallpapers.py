@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Builds the theme's four New Year pictures, wallpapers/ny-*.jpg, from photos on Wikimedia Commons.
 
-The launcher shows files whose names start with "ny-" only in the Christmas skin's New Year days (1 January until
+The launcher shows files whose names start with "ny-" only in the Christmas skin's New Year days (30 December until
 the skin ends) and leaves them out on every other day. Each original is fetched, checked, converted to sRGB if it carries
 another colour profile, cropped, resized, shaded and saved exactly as prepare_wallpapers.py does for the Christmas photos; the credits are in CREDITS.md and in
 wallpapers/captions.txt.

@@ -93,7 +93,7 @@ public class FestivalTest {
         Festival f = Festival.parse("Christmas", "2027-01-06", "", "");
         assertTrue(f.isChristmas());
         assertFalse(f.isHalloween());
-        assertEquals(Festival.CANDLELIGHT, f.accentColor());
+        assertEquals(Festival.CANDLELIGHT, f.accentColor(LocalDate.of(2026, 12, 1)));
     }
 
     @Test
@@ -108,5 +108,8 @@ public class FestivalTest {
         assertFalse(f.clearedBy("broom").santa);
         assertFalse(f.clearedBy("santa").clearedBy("sleigh").santa);
         assertSame(Festival.NONE, Festival.NONE.clearedBy("santa"));
+        assertFalse(f.sound);
+        assertTrue(f.heard(true).clearedBy("santa").sound);
+        assertTrue(f.clearedBy("santa").heard(true).santa);
     }
 }

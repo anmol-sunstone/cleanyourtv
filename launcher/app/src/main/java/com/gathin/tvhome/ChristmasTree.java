@@ -11,7 +11,8 @@ import java.time.LocalDate;
  * end, where the plough drives past in front of it; on the clock screensaver it stands the same way on the snow
  * along the bottom of the screen, drawn larger. It is dressed a little more as Christmas comes nearer
  * ({@link #decorations}): fairy lights that twinkle and baubles that do not. Its star is lit from Christmas Day
- * ({@link #starLit}), and presents lie underneath from then until New Year's Eve ({@link NewYear#presents}).
+ * ({@link #starLit}), and presents lie underneath until the skin's New Year look ({@link NewYear#presents}), when
+ * its lights and baubles turn gold and silver ({@link #newYear}).
  * Snow that lands on it lies on its branches, drawn thicker the more there is. Like the plough it is drawn from shapes, so there is no picture to decode.
  */
 final class ChristmasTree {
@@ -28,6 +29,8 @@ final class ChristmasTree {
     private static final int[] GREEN = {0xFF14502B, 0xFF1C6A3A, 0xFF24854A, 0xFF2E9E59};
     private static final int[] LIGHT = {0xFFFFE9A8, 0xFFFF6B5E, 0xFF7FD0FF, 0xFFFFC46B};
 
+    private static final int[] GOLD_LIGHT = {0xFFFFF4D6, 0xFFFFD75E, 0xFFE6EEF8, 0xFFFFE9A8};
+
     private final Paint ink = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final Path[] tier = new Path[TIP.length];
     private final Path star = new Path(), cap = new Path();
@@ -35,6 +38,8 @@ final class ChristmasTree {
 
     /** It is 25 December ({@link ChristmasDay}): the star has a wide glow and more presents are out. */
     boolean christmasDay;
+    /** The skin has its New Year look: every light and bauble is gold, champagne or silver. */
+    boolean newYear;
 
     ChristmasTree() {
         for (int k = 0; k < tier.length; k++) {
@@ -109,14 +114,14 @@ final class ChristmasTree {
         for (int i = 0; i < n; i++) {
             if (i % 2 == 0) {
                 float glow = 0.55f + 0.45f * (float) Math.sin(secs * (0.9f + unit(i + 40) * 1.4f) + i * 1.7f);
-                int colour = LIGHT[(i / 2) % LIGHT.length];
+                int colour = (newYear ? GOLD_LIGHT : LIGHT)[(i / 2) % LIGHT.length];
                 ink.setColor(colour);
                 ink.setAlpha(Math.round(70 * glow));
                 c.drawCircle(dx[i], dy[i], 3.8f, ink);
                 ink.setAlpha(Math.round(120 + 135 * glow));
                 c.drawCircle(dx[i], dy[i], 1.5f, ink);
             } else {
-                ink.setColor(i % 4 == 1 ? 0xFFD9362B : 0xFFF2B33D);
+                ink.setColor(i % 4 != 1 ? 0xFFF2B33D : newYear ? 0xFFC9D3E0 : 0xFFD9362B);
                 c.drawCircle(dx[i], dy[i], 2.5f, ink);
                 ink.setColor(0xB4FFFFFF);
                 c.drawCircle(dx[i] - 0.8f, dy[i] - 0.8f, 0.7f, ink);

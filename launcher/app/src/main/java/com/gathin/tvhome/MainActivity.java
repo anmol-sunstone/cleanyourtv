@@ -1155,6 +1155,7 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
                 snow = new SnowfallView(this);
                 snowDrift.flyby(festival.broom);
                 snow.santa(festival.santa);
+                snow.sound(festival.sound);
                 snow.greeting(festival.greeting);
                 snow.collectOn(snowDrift, () -> grid.invalidate());
                 // midnight passed with Home on screen: after the finale, Home takes its New Year look
@@ -3121,10 +3122,11 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
             return;
         }
         if (festival.isChristmas()) {
-            ChristmasIconDrawable jingle = new ChristmasIconDrawable(density, ChristmasIconDrawable.BELL);
+            // in its New Year look a sparkler takes the Advent candle's place, and two glasses the bell's
+            boolean newYear = NewYear.look(NewYear.today());
+            ChristmasIconDrawable jingle = new ChristmasIconDrawable(density,
+                    newYear ? ChristmasIconDrawable.GLASSES : ChristmasIconDrawable.BELL);
             ChristmasIconDrawable flake = new ChristmasIconDrawable(density, ChristmasIconDrawable.SNOWFLAKE);
-            // in the skin's New Year days a sparkler takes the Advent candle's place
-            boolean newYear = NewYear.phase(NewYear.today()) == NewYear.NEW_YEAR;
             SparklerDrawable sparkler = newYear ? new SparklerDrawable(density) : null;
             CandleDrawable candle = newYear ? null : new CandleDrawable(density, Festival.candleLeft(NewYear.today()));
             jingle.setReducedMotion(reducedMotion);

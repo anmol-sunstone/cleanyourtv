@@ -22,7 +22,8 @@ import java.util.Random;
  * drift is deep enough a little red plough drives along the dock, alternately from the left and from the right.
  * Its blade scrapes the drift, the snow it gathers rides in front of it and is thrown off in arcs: some lands
  * further along and is ploughed again, some falls past the dock, and a few clumps fly at the viewer, hit the
- * inside of the screen and slide down it while they melt. With {@link #santa} Santa drives it. A drift set to {@link SnowDrift#flyby} is cleared by a
+ * inside of the screen and slide down it while they melt. With {@link #santa} Santa drives it, and in the skin's New
+ * Year look someone in a party hat does. A drift set to {@link SnowDrift#flyby} is cleared by a
  * wizard on a broomstick instead: he skims over it in six seconds, his wake lifts most of the snow as powder
  * that thins away, and at the New Year he trails sparks and crosses the finale's fireworks.
  *
@@ -100,7 +101,7 @@ public final class SnowfallView extends View {
 
     private final Path blade = new Path(), beam = new Path(), heap = new Path();
     private final Path cape = new Path(), hair = new Path(), bristles = new Path(), torso = new Path();
-    private final Path hat = new Path();
+    private final Path hat = new Path(), partyHat = new Path();
     /** A soft white puff, drawn stretched for the powder a flyby raises. */
     private final android.graphics.Bitmap mist = android.graphics.Bitmap.createBitmap(48, 48,
             android.graphics.Bitmap.Config.ARGB_8888);
@@ -114,6 +115,24 @@ public final class SnowfallView extends View {
 
     /** The turn of the year ({@link NewYear}): fireworks, the last ten seconds counted down, and the finale. */
     private static final String[] COUNT = {"", "1", "2", "3", "4", "5", "6", "7", "8", "9", "10"};
+    /** How soon after Home or the screensaver appears it is welcomed with a few rockets, and how often at most. */
+    private static final long WELCOME_AFTER_MS = 1500, WELCOME_EVERY_MS = 180_000;
+    /** When the last welcome was, for every view in this process: Home is rebuilt often. */
+    private static long welcomedAt = -WELCOME_EVERY_MS;
+    private int welcome;
+    private long welcomeNext;
+    /** Seconds into the finale at which the year itself goes up in sparks, and how many have gone. */
+    private static final float[] WORD_AT = {1.5f, 21f, 47f};
+    private int words;
+    /** While the year is up the other rockets keep to the sides, seconds. */
+    private static final float WORD_SECONDS = 7.5f;
+    private long wordUntil;
+    /** Seconds into the finale at which something comes to clear the confetti, however little snow lies. */
+    private static final float SWEEP_AT = 40f;
+    private boolean swept;
+    private Confetti confetti;
+    private boolean sound;
+    private Booms booms;
     private Fireworks fireworks;
     private final Paint text = new Paint(Paint.ANTI_ALIAS_FLAG);
     private long skinSecond = -1L, countAt, finaleAt;
@@ -175,6 +194,10 @@ public final class SnowfallView extends View {
         hat.quadTo(-38.6f, -24.4f, -39.2f, -21.6f);
         hat.lineTo(-37.6f, -21.2f);
         hat.close();
+        partyHat.moveTo(-37f, -20.2f);
+        partyHat.lineTo(-36.2f, -24.4f);
+        partyHat.lineTo(-33.2f, -21f);
+        partyHat.close();
         // The flyer is drawn in dp too, facing +x, with the middle of his broomstick at the origin.
         hair.moveTo(4.5f, -29f);
         hair.lineTo(2.6f, -34f);
@@ -224,6 +247,22 @@ public final class SnowfallView extends View {
     /** Puts Santa at the plough's wheel, his sack in the back and antlers on the bonnet. */
     void santa(boolean on) {
         santa = on;
+    }
+
+    /** Whether the finale's fireworks are heard. */
+    void sound(boolean on) {
+        sound = on;
+    }
+
+    /** Makes the finale's booms ready shortly before midnight, and lets them go when it is over. */
+    private void booms(boolean wanted) {
+        if (wanted == (booms != null)) return;
+        if (wanted) {
+            booms = new Booms(getContext());
+        } else {
+            booms.release();
+            booms = null;
+        }
     }
 
     void ground(float scale, boolean broom) {
@@ -277,6 +316,12 @@ public final class SnowfallView extends View {
         }
         falling = true;
         fresh = true;
+        long now = SystemClock.uptimeMillis();
+        if (now - welcomedAt >= WELCOME_EVERY_MS && NewYear.look(NewYear.today()) && NewYear.finale(NewYear.now()) < 0f) {
+            welcomedAt = now;
+            welcome = 3 + rnd.nextInt(3);
+            welcomeNext = now + WELCOME_AFTER_MS;
+        }
         invalidate();
     }
 
@@ -284,6 +329,7 @@ public final class SnowfallView extends View {
     public void stop() {
         if (!falling) return;
         falling = false;
+        booms(false);
         removeCallbacks(frame);
         invalidate();
     }
@@ -291,6 +337,7 @@ public final class SnowfallView extends View {
     @Override
     protected void onDetachedFromWindow() {
         super.onDetachedFromWindow();
+        booms(false);
         removeCallbacks(frame);
     }
 
@@ -360,7 +407,9 @@ public final class SnowfallView extends View {
         }
 
         if (drift != null) {
-            if (ledge && drift.due()) {
+            boolean sweep = finale && !swept && SystemClock.uptimeMillis() - finaleAt >= SWEEP_AT * 1000f;
+            if (ledge && !drift.ploughing() && (sweep || drift.due())) {
+                if (sweep) swept = true;
                 boolean right = passes++ % 2 == 0;
                 // the flyer comes in from well off the screen and leaves it the same way
                 float lead = drift.flyby() ? 70f * flyer * unit : 12f * unit;
@@ -379,7 +428,7 @@ public final class SnowfallView extends View {
                         raisePowder(thrown, bladeX, road, drift.direction());
                         float skim = road - (SnowDrift.FLYBY_HEIGHT + 2.5f * (float) Math.sin(secs * 5.2f)) * unit;
                         drawFlyer(c, bladeX, skim, drift.direction(), secs, unit,
-                                NewYear.phase(NewYear.today()) != NewYear.CHRISTMAS);
+                                NewYear.look(NewYear.today()));
                     } else {
                         throwSnow(thrown, bladeX, road, drift.direction());
                         drawPlough(c, bladeX, road, drift.direction(), secs);
@@ -431,7 +480,12 @@ public final class SnowfallView extends View {
             }
             if (into < 0f && finale && finaleOver != null) post(finaleOver);
             finale = into >= 0f;
-            if (!finale) skyPasses = 0;
+            booms(sound && (finale || count > 0 && count <= 20));
+            if (!finale) {
+                skyPasses = 0;
+                words = 0;
+                swept = false;
+            }
             // twice in the finale the flyer crosses high up, through the fireworks
             if (finale && drift != null && drift.flyby() && skyPass < 0f
                     && (skyPasses == 0 && into >= 6f || skyPasses == 1 && into >= 32f)) {
@@ -447,11 +501,32 @@ public final class SnowfallView extends View {
                 if (fireworks == null) fireworks = new Fireworks(density);
                 int rockets = volley > 1 ? 2 + rnd.nextInt(volley - 1) : 1;
                 for (int i = 0; i < rockets; i++) {
-                    fireworks.launch(w * (0.12f + 0.76f * rnd.nextFloat()), ledge ? top : h * 0.72f,
-                            h * (0.14f + 0.26f * rnd.nextFloat()));
+                    rocket(w, h, ledge, top);
                 }
             }
         }
+        if (welcome > 0 && SystemClock.uptimeMillis() >= welcomeNext) {
+            welcome--;
+            welcomeNext = SystemClock.uptimeMillis() + 250 + rnd.nextInt(450);
+            rocket(w, h, ledge, top);
+        }
+        if (finale && words < WORD_AT.length && SystemClock.uptimeMillis() - finaleAt >= WORD_AT[words] * 1000f) {
+            words++;
+            wordUntil = SystemClock.uptimeMillis() + (long) (WORD_SECONDS * 1000f);
+            // the year, over the middle of the picture: beside the clock on Home, under it on the screensaver
+            if (fireworks == null) fireworks = new Fireworks(density);
+            text.setTextSize(170f * density);
+            fireworks.launchWord(Integer.toString(NewYear.year(NewYear.today())), text, w / 2f,
+                    ledge ? top : h * 0.72f, h * (ground ? 0.52f : 0.31f));
+        }
+        if (finale && confetti == null) confetti = new Confetti();
+        if (confetti != null) {
+            boolean out = drift != null && drift.ploughing();
+            confetti.step(c, dt, w, h, finale ? (SystemClock.uptimeMillis() - finaleAt) / 1000f : -1f,
+                    ledge ? drift : null, l, top, unit, density, out);
+        }
+        // a method reference per frame only while the finale is on
+        if (fireworks != null) fireworks.onBurst = finale && booms != null ? booms::burst : null;
         if (fireworks != null) fireworks.step(c, dt, ledge ? l : 0f, ledge ? r : 0f, top);
         if (skyPass >= 0f) {
             skyPass += dt / SnowDrift.FLYBY_SECONDS;
@@ -464,17 +539,27 @@ public final class SnowfallView extends View {
         if (countdown > 0) {
             // each number lands a little too big and settles, then dims as the next one is due
             float f = Math.min(1f, (SystemClock.uptimeMillis() - countAt) / 1000f);
-            text.setTextSize(190f * density * (1.18f - 0.18f * Math.min(1f, f * 4f)));
-            text.setAlpha(Math.round(255 * (1f - 0.6f * Math.max(0f, (f - 0.8f) / 0.2f))));
+            boolean last = countdown <= 10;   // the final ten are the big ones
+            text.setTextSize((last ? 190f : 120f) * density * (last ? 1.18f - 0.18f * Math.min(1f, f * 4f) : 1f));
+            text.setAlpha(Math.round((last ? 255 : 215) * (1f - 0.6f * Math.max(0f, (f - 0.8f) / 0.2f))));
             // on the screensaver both stand lower, under the clock, which keeps to the upper part of the screen
-            c.drawText(COUNT[countdown], w / 2f, h * (ground ? 0.84f : 0.52f), text);
+            c.drawText(countdown < COUNT.length ? COUNT[countdown] : Integer.toString(countdown), w / 2f, h * (ground ? 0.84f : 0.52f), text);
         } else if (finale) {
             float e = (SystemClock.uptimeMillis() - finaleAt) / 1000f;
             float show = Math.max(0f, Math.min(1f, e / 0.6f) * Math.min(1f, (NewYear.FINALE_SECONDS - e) / 6f));
             text.setTextSize(64f * density);
             text.setAlpha(Math.round(255 * show));
-            c.drawText(newYearText, w / 2f, h * (ground ? 0.74f : 0.44f), text);
+            c.drawText(newYearText, w / 2f, h * (ground ? 0.76f : 0.56f), text);
         }
+    }
+
+    /** One rocket from behind the dock, or the screensaver's snow, to somewhere over the upper part of the picture. */
+    private void rocket(float w, float h, boolean ledge, float top) {
+        if (fireworks == null) fireworks = new Fireworks(density);
+        float x = 0.12f + 0.76f * rnd.nextFloat();
+        if (SystemClock.uptimeMillis() < wordUntil) x = x < 0.5f ? 0.02f + x * 0.24f : 0.98f - (1f - x) * 0.24f;
+        fireworks.launch(w * x, ledge ? top : h * 0.72f,
+                h * (0.14f + 0.26f * rnd.nextFloat()));
     }
 
     /** Christmas Day's own scene: the screensaver's fairy lights, the sleigh, and the greeting over Home. */
@@ -507,6 +592,7 @@ public final class SnowfallView extends View {
         if (drift.hasTree()) {
             java.time.LocalDate today = NewYear.today();
             tree.christmasDay = ChristmasDay.is(today);
+            tree.newYear = NewYear.look(today);
             tree.draw(c, drift.treeX() * unit, floor, unit, drift.treeLoad(), ChristmasTree.decorations(today),
                     ChristmasTree.starLit(today), NewYear.presents(today), secs);
         }
@@ -894,7 +980,9 @@ public final class SnowfallView extends View {
         c.drawRoundRect(-27f, -18f, -11f, -9f, 2.5f, 2.5f, ink);
         ink.setColor(0xFFFFD98A);
         c.drawRoundRect(-40f, -25f, -29f, -17f, 1.5f, 1.5f, ink);
-        if (santa) {
+        if (santa && NewYear.look(NewYear.today())) {
+            drawReveller(c);
+        } else if (santa) {
             drawSanta(c);
         } else {
             ink.setColor(0xFFFFF1C4);
@@ -939,7 +1027,7 @@ public final class SnowfallView extends View {
      */
     private void drawSanta(Canvas c) {
         java.time.LocalDate today = NewYear.today();
-        boolean full = NewYear.phase(today) == NewYear.CHRISTMAS && !NewYear.presents(today);
+        boolean full = !NewYear.presents(today);
         // the sack, and what sticks out of it
         if (full) {
             ink.setColor(0xFF2E8B57);
@@ -988,6 +1076,31 @@ public final class SnowfallView extends View {
         c.drawCircle(-11.5f, -13.5f, 3.4f, ink);
         ink.setColor(0xFFFF3B30);
         c.drawCircle(-11.5f, -13.5f, 1.8f, ink);
+    }
+
+    /** Santa's plough in the New Year look: someone else at the wheel, in a gold party hat, and nothing Christmassy. */
+    private void drawReveller(Canvas c) {
+        c.save();
+        c.clipRect(-40f, -25f, -29f, -17f);
+        ink.setColor(0xFF24407A);
+        c.drawCircle(-35.4f, -14.6f, 3.6f, ink);
+        ink.setColor(0xFFF2C6A0);
+        c.drawCircle(-34.8f, -19f, 1.9f, ink);
+        ink.setColor(0xFF4A2F1B);
+        c.drawCircle(-36.1f, -19.4f, 1.2f, ink);
+        ink.setColor(0xFF2B2B33);
+        c.drawCircle(-33.8f, -19.3f, 0.32f, ink);
+        ink.setColor(0xFFB8741A);
+        c.drawPath(partyHat, ink);
+        line.setColor(0xFFFFF4D6);
+        line.setStrokeWidth(0.55f);
+        c.drawLine(-36.6f, -21.4f, -34.2f, -22.2f, line);
+        c.drawLine(-36.3f, -22.8f, -35f, -23.3f, line);
+        ink.setColor(0xFFFFFFFF);
+        c.drawCircle(-36.2f, -24.3f, 0.65f, ink);
+        c.restore();
+        ink.setColor(0xFFFFF1C4);
+        c.drawCircle(-11.5f, -13.5f, 1.6f, ink);
     }
 
     private void wheel(Canvas c, float x, float turn) {

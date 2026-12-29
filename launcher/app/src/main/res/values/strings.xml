@@ -25,6 +25,8 @@
     <string name="festival_new_year_greeting" translatable="false">Happy New Year</string>
     <string name="festival_new_year_days" translatable="false">%1$d days to %2$d</string>
     <string name="festival_new_year_eve" translatable="false">New Year\'s Eve</string>
+    <string name="festival_new_year_hours" translatable="false">%1$d h %2$d min to %3$d</string>
+    <string name="festival_new_year_minutes" translatable="false">%1$d min to %2$d</string>
     <string name="festival_new_year_year" translatable="false">Happy New Year %1$d</string>
     <string name="ethernet">Ethernet</string>
     <string name="offline">Offline</string>

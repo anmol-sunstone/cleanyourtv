@@ -50,7 +50,7 @@ public class DockDecoration extends RecyclerView.ItemDecoration {
      */
     private ChristmasTree tree;
     private int treeDecorations;
-    private boolean treeLit, treeGifts;
+    private boolean treeLit, treeGifts, newYear;
     private long treeMinute = -1;
     /** 25 December: fairy lights hang from the band's top edge ({@link ChristmasDay}); null on other days. */
     private ChristmasDay lights;
@@ -200,6 +200,7 @@ public class DockDecoration extends RecyclerView.ItemDecoration {
         treeDecorations = ChristmasTree.decorations(today);
         treeLit = ChristmasTree.starLit(today);
         treeGifts = NewYear.presents(today);
+        newYear = NewYear.look(today);
         lights = !ChristmasDay.is(today) ? null : lights != null ? lights : new ChristmasDay();
     }
 
@@ -216,6 +217,7 @@ public class DockDecoration extends RecyclerView.ItemDecoration {
         if (drift.hasTree()) {
             if (tree == null) tree = new ChristmasTree();
             tree.christmasDay = lights != null;
+            tree.newYear = newYear;
             // behind the drift, which is drawn next and so lies in front of its trunk
             tree.draw(c, l + drift.treeX() * density, y, density, drift.treeLoad(), treeDecorations, treeLit, treeGifts,
                     (android.os.SystemClock.uptimeMillis() % 3_600_000L) / 1000f);

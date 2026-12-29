@@ -17,12 +17,12 @@ import androidx.annotation.Nullable;
 
 /**
  * A Christmas pill icon, drawn with paths: a gold jingle bell with a holly sprig for Inputs that swings twice
- * when focused, or a snowflake for Settings that turns a sixth of the way round and so lands as it started.
+ * when focused, two champagne glasses in its place at the New Year that clink twice, or a snowflake for Settings that turns a sixth of the way round and so lands as it started.
  * The motion plays once per {@link #nudge()}; reduced motion leaves it still.
  */
 public final class ChristmasIconDrawable extends Drawable {
 
-    static final int BELL = 0, SNOWFLAKE = 1;
+    static final int BELL = 0, SNOWFLAKE = 1, GLASSES = 2;
 
     private static final float BOX_DP = 24f;
     private static final long BELL_MS = 1100, FLAKE_MS = 900;
@@ -31,6 +31,9 @@ public final class ChristmasIconDrawable extends Drawable {
     private static final int LEAF = 0xFF2E8B4A, LEAF_SHADE = 0xFF1E6B36, BERRY = 0xFFD8323C;
     /** Sky blues rather than white: the focused pill turns white, and a white flake would vanish on it. */
     private static final int ICE = 0xFF8CCBFA, ICE_SHADE = 0xFF4E9FE0;
+
+    /** Glass that reads on the dark pill and on the white one it turns into when focused. */
+    private static final int GLASS = 0xFF9DB2CC, WINE = 0xFFF5C74A, WINE_LIGHT = 0xFFFFE7A3;
 
     private final int kind;
     private final float density;
@@ -45,7 +48,7 @@ public final class ChristmasIconDrawable extends Drawable {
         this.kind = kind;
         this.density = density;
         animator = ValueAnimator.ofFloat(0f, 1f);
-        animator.setDuration(kind == BELL ? BELL_MS : FLAKE_MS);
+        animator.setDuration(kind == SNOWFLAKE ? FLAKE_MS : BELL_MS);
         animator.setInterpolator(new LinearInterpolator());
         animator.addUpdateListener(a -> {
             t = (float) a.getAnimatedValue();
@@ -80,8 +83,57 @@ public final class ChristmasIconDrawable extends Drawable {
         int save = canvas.save();
         canvas.translate(b.left, b.top);
         if (kind == BELL) drawBell(canvas, u);
+        else if (kind == GLASSES) drawGlasses(canvas, u);
         else drawSnowflake(canvas, u);
         canvas.restoreToCount(save);
+    }
+
+    /** Two flutes leaning together: they part and touch twice, with a spark where they meet. */
+    private void drawGlasses(Canvas c, float u) {
+        float apart = t < 0f ? 0f : (float) Math.abs(Math.sin(t * 2 * Math.PI)) * (1f - 0.5f * t);
+        for (int side = -1; side <= 1; side += 2) {
+            int save = c.save();
+            c.translate(12f * u, 0f);
+            c.scale(side * u, u);
+            c.rotate(-14f + 9f * apart, 5.6f, 21.5f);
+            // the wine, then the glass around it
+            paint.setStyle(Paint.Style.FILL);
+            paint.setColor(withAlpha(WINE));
+            path.rewind();
+            path.moveTo(2.9f, 8.4f);
+            path.lineTo(8.3f, 8.4f);
+            path.cubicTo(8.3f, 12.4f, 7.4f, 14.6f, 5.6f, 14.8f);
+            path.cubicTo(3.8f, 14.6f, 2.9f, 12.4f, 2.9f, 8.4f);
+            path.close();
+            c.drawPath(path, paint);
+            paint.setColor(withAlpha(WINE_LIGHT));
+            c.drawCircle(4.7f, 10.4f, 0.6f, paint);
+            c.drawCircle(6.4f, 9.7f, 0.5f, paint);
+            c.drawCircle(5.8f, 12.3f, 0.5f, paint);
+            paint.setStyle(Paint.Style.STROKE);
+            paint.setStrokeCap(Paint.Cap.ROUND);
+            paint.setStrokeWidth(1.2f);
+            paint.setColor(withAlpha(GLASS));
+            path.rewind();
+            path.moveTo(2.8f, 5.4f);
+            path.cubicTo(2.6f, 12f, 3.6f, 15f, 5.6f, 15.1f);
+            path.cubicTo(7.6f, 15f, 8.6f, 12f, 8.4f, 5.4f);
+            c.drawPath(path, paint);
+            c.drawLine(5.6f, 15.1f, 5.6f, 21f, paint);
+            c.drawLine(3.2f, 21.3f, 8f, 21.3f, paint);
+            c.restoreToCount(save);
+        }
+        // the spark over the rims
+        float spark = t < 0f ? 0.8f : 0.6f + 0.6f * (1f - apart);
+        paint.setStyle(Paint.Style.STROKE);
+        paint.setStrokeCap(Paint.Cap.ROUND);
+        paint.setStrokeWidth(1.2f * u);
+        paint.setColor(withAlpha(WINE));
+        for (int i = -1; i <= 1; i++) {
+            float dx = i * 2.6f, up = i == 0 ? 2.4f : 1.7f;
+            c.drawLine((12f + dx * 0.7f) * u, 3.4f * u, (12f + dx * (0.7f + 0.5f * spark)) * u, (3.4f - up * spark) * u, paint);
+        }
+        paint.setStyle(Paint.Style.FILL);
     }
 
     private void drawBell(Canvas c, float u) {

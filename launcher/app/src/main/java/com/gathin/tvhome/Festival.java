@@ -32,6 +32,9 @@ final class Festival {
     /** Candlelight, Christmas's accent when the theme names no colour. */
     static final int CANDLELIGHT = 0xFFFFC46B;
 
+    /** Champagne, the Christmas skin's accent in its New Year look, unless the theme chose a colour of its own. */
+    static final int CHAMPAGNE = 0xFFF7E3A6;
+
     /** Lower-case festival name, or "" for none. */
     final String name;
     /** Last day the skin shows, inclusive; null for no end date. */
@@ -47,18 +50,22 @@ final class Festival {
     final boolean broom;
     /** The plough is driven by Santa, with his sack in the back ({@code snow_clearer} set to {@code santa}). */
     final boolean santa;
+    /** The New Year finale is heard as well as seen (a theme's {@code midnight_sound}). */
+    final boolean sound;
 
     private Festival(String name, LocalDate until, String greeting, int accent) {
-        this(name, until, greeting, accent, false, false);
+        this(name, until, greeting, accent, false, false, false);
     }
 
-    private Festival(String name, LocalDate until, String greeting, int accent, boolean broom, boolean santa) {
+    private Festival(String name, LocalDate until, String greeting, int accent, boolean broom, boolean santa,
+                     boolean sound) {
         this.name = name;
         this.until = until;
         this.greeting = greeting;
         this.accent = accent;
         this.broom = broom;
         this.santa = santa;
+        this.sound = sound;
     }
 
     /**
@@ -69,7 +76,12 @@ final class Festival {
         String who = clearer == null ? "" : clearer.trim().toLowerCase(Locale.ROOT);
         boolean flies = "broom".equals(who), drives = "santa".equals(who);
         return (flies == broom && drives == santa) || name.isEmpty() ? this
-                : new Festival(name, until, greeting, accent, flies, drives);
+                : new Festival(name, until, greeting, accent, flies, drives, sound);
+    }
+
+    /** This skin with its midnight fireworks heard, or silent. */
+    Festival heard(boolean on) {
+        return on == sound || name.isEmpty() ? this : new Festival(name, until, greeting, accent, broom, santa, on);
     }
 
     /**
@@ -114,6 +126,11 @@ final class Festival {
     }
 
     int accentColor() {
+        return accentColor(NewYear.today());
+    }
+
+    int accentColor(LocalDate today) {
+        if (isChristmas() && NewYear.look(today) && (accent == 0 || accent == CANDLELIGHT)) return CHAMPAGNE;
         if (accent != 0) return accent;
         return isHalloween() ? PUMPKIN : isChristmas() ? CANDLELIGHT : DEFAULT_ACCENT;
     }
@@ -147,7 +164,13 @@ final class Festival {
     }
 
     private static String christmasGreeting(Resources res, LocalDate today) {
-        // the last two days of the year look ahead (NewYear): "2 days to 2027", then "New Year's Eve"
+        // the last two days of the year look ahead (NewYear): "2 days to 2027", "New Year's Eve", and from six that
+        // evening "5 h 12 min to 2027"
+        int left = NewYear.minutesLeft(NewYear.now());
+        if (left >= 60) {
+            return res.getString(R.string.festival_new_year_hours, left / 60, left % 60, NewYear.year(today));
+        }
+        if (left > 0) return res.getString(R.string.festival_new_year_minutes, left, NewYear.year(today));
         int days = NewYear.daysToNewYear(today);
         if (days == 1) return res.getString(R.string.festival_new_year_eve);
         if (days > 1) return res.getString(R.string.festival_new_year_days, days, NewYear.year(today));
